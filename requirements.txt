@@ -1,0 +1,36 @@
+# Core dependencies
+openai-whisper>=20240930
+torch>=2.0.0
+numpy>=1.21.0
+
+# Web framework
+flask>=2.3.0
+flask-cors>=4.0.0
+werkzeug>=2.3.0
+
+# Audio processing
+librosa>=0.10.0
+soundfile>=0.11.0
+noisereduce>=2.0.1
+pydub>=0.25.1
+scipy>=1.11.0
+
+# Natural Language Processing
+nltk>=3.8.1
+textblob>=0.17.1
+
+# Content formatting
+markdown>=3.4.1
+jinja2>=3.1.2
+
+# SEO and text analysis
+textstat>=0.7.3
+
+# Utilities
+python-dotenv>=1.0.0
+tqdm>=4.65.0
+scikit-learn>=1.0.0
+
+# Development and testing (optional for production)
+# pytest>=7.4.0
+# pytest-cov>=4.1.0

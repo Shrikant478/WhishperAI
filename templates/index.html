@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whisper Blog - Voice-to-Blog Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .upload-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            background-color: rgba(102, 126, 234, 0.05);
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background-color: rgba(102, 126, 234, 0.1);
+            border-color: #764ba2;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .file-info {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        #audioUpload {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .upload-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            display: none;
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .toggle-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .result-content {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .result-content.show {
+            display: block;
+        }
+
+        .transcription-text {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            margin-top: 10px;
+        }
+
+        .blog-content {
+            line-height: 1.6;
+        }
+
+        .blog-content h1, .blog-content h2, .blog-content h3 {
+            color: #667eea;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .seo-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .metric-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 20px;
+        }
+
+        .record-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .record-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .record-btn.recording {
+            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
+            animation: pulse 1.5s ease-in-out infinite;
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .record-btn {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 Whisper Blog</h1>
+            <p>Transform your voice into SEO-optimized blog posts with AI</p>
+        </div>
+
+        <div class="main-content">
+            <div class="panel upload-section">
+                <h2>Upload Audio</h2>
+
+                <div class="error-message" id="errorDiv">
+                    <strong>Error:</strong> <span id="errorText"></span>
+                </div>
+
+                <!-- Real-time Recording Section -->
+                <div class="recording-section" style="margin-bottom: 30px; text-align: center;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">🎙️ Real-Time Voice Recording</h3>
+                    <button class="record-btn" id="recordBtn">
+                        <span id="recordBtnIcon">🎤</span>
+                        <span id="recordBtnText">Start Recording</span>
+                    </button>
+                    <div class="recording-status" id="recordingStatus" style="margin-top: 15px; color: #666;"></div>
+                    <div class="recording-timer" id="recordingTimer" style="font-size: 24px; font-weight: bold; color: #667eea; margin-top: 10px; display: none;">00:00:00</div>
+                </div>
+
+                <div class="or-divider" style="text-align: center; margin: 20px 0; color: #999; position: relative;">
+                    <span style="background: white; padding: 0 15px;">OR</span>
+                    <hr style="border: none; border-top: 1px solid #eee; position: absolute; top: 50%; left: 0; right: 0; z-index: -1;">
+                </div>
+
+                <!-- File Upload Section -->
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Drag & drop an audio file here, or click to browse</div>
+                    <div class="file-info">Supports: WAV, MP3, M4A, FLAC, OGG, WebM (Max: 100MB)</div>
+                </div>
+
+                <input type="file" id="audioUpload" accept=".wav,.mp3,.m4a,.flac,.ogg">
+
+                <button class="upload-btn" id="uploadBtn" disabled>
+                    <span id="uploadBtnText">Choose Audio File</span>
+                </button>
+
+                <div class="loading" id="loadingDiv">
+                    <div class="spinner"></div>
+                    <div>Processing your audio... This may take a few minutes.</div>
+                </div>
+            </div>
+
+            <div class="panel results-section">
+                <h2>Results</h2>
+
+                <div class="result-item" id="transcriptionResult">
+                    <div class="result-header">
+                        <span class="result-title">📝 Transcription</span>
+                        <button class="toggle-btn" onclick="toggleResult('transcription')">Show</button>
+                    </div>
+                    <div class="result-content" id="transcriptionContent">
+                        <div class="transcription-text" id="transcriptionText"></div>
+                    </div>
+                </div>
+
+                <div class="result-item" id="blogResult">
+                    <div class="result-header">
+                        <span class="result-title">📄 Generated Blog Post</span>
+                        <button class="toggle-btn" onclick="toggleResult('blog')">Show</button>
+                    </div>
+                    <div class="result-content" id="blogContent">
+                        <div class="blog-content" id="blogText"></div>
+                        <button class="download-btn" onclick="downloadBlog('markdown')">Download as Markdown</button>
+                        <button class="download-btn" onclick="downloadBlog('html')">Download as HTML</button>
+                    </div>
+                </div>
+
+                <div class="result-item" id="seoResult">
+                    <div class="result-header">
+                        <span class="result-title">🔍 SEO Analysis</span>
+                        <button class="toggle-btn" onclick="toggleResult('seo')">Show</button>
+                    </div>
+                    <div class="result-content" id="seoContent">
+                        <div class="seo-metrics" id="seoMetrics"></div>
+                        <div id="seoDetails"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let recordedFile = null;
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadInput = document.getElementById('audioUpload');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadBtnText = document.getElementById('uploadBtnText');
+        const loadingDiv = document.getElementById('loadingDiv');
+        const errorDiv = document.getElementById('errorDiv');
+        const errorText = document.getElementById('errorText');
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('click', () => {
+            uploadInput.click();
+        });
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelection(files[0]);
+            }
+        });
+
+        uploadInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelection(file) {
+            // List of supported MIME types and file extensions
+            const allowedTypes = [
+                // MIME types
+                'audio/wav', 'audio/wave',
+                'audio/mpeg', 'audio/mp3',
+                'audio/mp4', 'audio/m4a',
+                'audio/flac',
+                'audio/ogg', 'audio/webm',
+                'audio/webm;codecs=opus',
+                // File extensions for additional validation
+                '.wav', '.mp3', '.m4a', '.mp4', '.flac', '.ogg', '.webm'
+            ];
+
+            const maxSize = 100 * 1024 * 1024; // 100MB
+
+            // Check if file type is supported (either MIME type or file extension)
+            const isAllowedType = allowedTypes.some(allowedType => {
+                return file.type === allowedType ||
+                       file.name.toLowerCase().endsWith(allowedType) ||
+                       file.type.startsWith('audio/');
+            });
+
+            if (!isAllowedType) {
+                showError('Unsupported file format. Please upload WAV, MP3, M4A, FLA1C, OGG, or WebM files.');
+                return;
+            }
+
+            if (file.size > maxSize) {
+                showError('File too large. Maximum size is 100MB.');
+                return;
+            }
+
+            selectedFile = file;
+            updateUploadUI();
+            hideError();
+        }
+
+        function updateUploadUI() {
+            if (selectedFile) {
+                uploadBtn.disabled = false;
+                uploadBtnText.textContent = `Upload "${selectedFile.name}"`;
+                uploadArea.querySelector('.upload-text').textContent = selectedFile.name;
+                uploadArea.querySelector('.file-info').textContent = `Size: ${(selectedFile.size / 1024 / 1024).toFixed(2)} MB`;
+            } else {
+                uploadBtn.disabled = true;
+                uploadBtnText.textContent = 'Choose Audio File';
+                uploadArea.querySelector('.upload-text').textContent = 'Drag & drop an audio file here, or click to browse';
+                uploadArea.querySelector('.file-info').textContent = 'Supports: WAV, MP3, M4A, FLAC, OGG (Max: 100MB)';
+            }
+        }
+
+        function showError(message) {
+            errorText.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            errorDiv.style.display = 'none';
+        }
+
+        function showLoading() {
+            uploadBtn.style.display = 'none';
+            loadingDiv.style.display = 'block';
+        }
+
+        function hideLoading() {
+            loadingDiv.style.display = 'none';
+            uploadBtn.style.display = 'inline-block';
+        }
+
+        function toggleResult(type) {
+            const content = document.getElementById(`${type}Content`);
+            const btn = event.target;
+
+            if (content.classList.contains('show')) {
+                content.classList.remove('show');
+                btn.textContent = 'Show';
+            } else {
+                content.classList.add('show');
+                btn.textContent = 'Hide';
+            }
+        }
+
+        async function uploadFile() {
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append('audio', selectedFile);
+
+            showLoading();
+            hideError();
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Upload failed');
+                }
+
+                displayResults(result);
+
+            } catch (error) {
+                console.error('Upload error:', error);
+                showError(error.message || 'An error occurred during processing. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayResults(data) {
+            // Show transcription
+            document.getElementById('transcriptionResult').style.display = 'block';
+            document.getElementById('transcriptionText').textContent = data.transcription;
+
+            // Show blog content
+            document.getElementById('blogResult').style.display = 'block';
+            document.getElementById('blogText').innerHTML = marked.parse(data.blog_content.markdown);
+
+            // Show SEO analysis
+            document.getElementById('seoResult').style.display = 'block';
+            displaySEOAnalysis(data.seo_optimization);
+        }
+
+        function displaySEOAnalysis(seo) {
+            const metricsDiv = document.getElementById('seoMetrics');
+            const detailsDiv = document.getElementById('seoDetails');
+
+            // SEO Score
+            const score = seo.seo_score;
+            metricsDiv.innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-value">${score.total_score}%</div>
+                    <div class="metric-label">SEO Score (${score.grade})</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">${seo.readability_analysis.flesch_reading_ease.toFixed(1)}</div>
+                    <div class="metric-label">Readability</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">${seo.keywords.length}</div>
+                    <div class="metric-label">Keywords Found</div>
+                </div>
+            `;
+
+            // Detailed SEO info
+            let detailsHTML = `
+                <h4>Top Keywords:</h4>
+                <ul>
+            `;
+
+            seo.keywords.slice(0, 5).forEach(keyword => {
+                detailsHTML += `<li>${keyword.keyword} (${keyword.score.toFixed(2)})</li>`;
+            });
+
+            detailsHTML += `
+                </ul>
+                <h4>Meta Description:</h4>
+                <p>"${seo.meta_description}"</p>
+                <h4>Title Suggestions:</h4>
+                <ul>
+            `;
+
+            seo.title_suggestions.slice(0, 3).forEach(title => {
+                detailsHTML += `<li>${title}</li>`;
+            });
+
+            detailsHTML += `
+                </ul>
+                <h4>SEO Feedback:</h4>
+                <ul>
+            `;
+
+            score.feedback.forEach(feedback => {
+                detailsHTML += `<li>${feedback}</li>`;
+            });
+
+            detailsHTML += `</ul>`;
+
+            detailsDiv.innerHTML = detailsHTML;
+        }
+
+        function downloadBlog(format) {
+            // This would make a request to download the blog in the specified format
+            alert(`Downloading blog as ${format.toUpperCase()} is not yet implemented in the frontend. Use the backend endpoint directly.`);
+        }
+
+        // Real-time Recording Variables
+        let mediaRecorder = null;
+        let recordingChunks = [];
+        let recordingTimer = null;
+        let startTime = null;
+
+        // Initialize
+        updateUploadUI();
+
+        // Add upload button click handler
+        uploadBtn.addEventListener('click', uploadFile);
+
+        // Recording functionality
+        const recordBtn = document.getElementById('recordBtn');
+        const recordBtnIcon = document.getElementById('recordBtnIcon');
+        const recordBtnText = document.getElementById('recordBtnText');
+        const recordingStatus = document.getElementById('recordingStatus');
+        const recordingTimerDiv = document.getElementById('recordingTimer');
+
+        recordBtn.addEventListener('click', toggleRecording);
+
+        async function toggleRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                stopRecording();
+            } else {
+                await startRecording();
+            }
+        }
+
+        async function startRecording() {
+            try {
+                console.log('Starting recording...');
+                hideError();
+
+                // Request microphone access
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        sampleRate: 44100
+                    }
+                });
+
+                // Create MediaRecorder
+                const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ?
+                               'audio/webm;codecs=opus' :
+                               'audio/webm';
+
+                mediaRecorder = new MediaRecorder(stream, { mimeType });
+
+                recordingChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordingChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    console.log('Recording stopped');
+                    stream.getTracks().forEach(track => track.stop());
+
+                    // Create blob and convert to file
+                    const blob = new Blob(recordingChunks, { type: 'audio/webm' });
+                    createRecordedFile(blob);
+                };
+
+                // Start recording
+                mediaRecorder.start(1000); // Collect data every second
+                startTime = Date.now();
+
+                // Update UI
+                recordBtn.classList.add('recording');
+                recordBtnText.textContent = 'Stop Recording';
+                recordBtnIcon.textContent = '⏹️';
+                recordingStatus.textContent = 'Recording... Click stop when finished.';
+                recordingTimerDiv.style.display = 'block';
+
+                // Start timer
+                recordingTimer = setInterval(updateRecordingTimer, 1000);
+
+                console.log('Recording started successfully');
+
+            } catch (error) {
+                console.error('Recording failed:', error);
+                showError('Unable to access microphone. Please check permissions and try again.');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                clearInterval(recordingTimer);
+
+                // Reset UI
+                recordBtn.classList.remove('recording');
+                recordBtnText.textContent = 'Start Recording';
+                recordBtnIcon.textContent = '🎤';
+                recordingStatus.textContent = 'Recording saved! Processing...';
+                recordingTimerDiv.style.display = 'none';
+                recordingTimerDiv.textContent = '00:00:00';
+            }
+        }
+
+        function updateRecordingTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const seconds = (elapsed % 60).toString().padStart(2, '0');
+            recordingTimerDiv.textContent = `${minutes}:${seconds}`;
+        }
+
+        function createRecordedFile(blob) {
+            // Create a File object from blob
+            const fileName = `voice_recording_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.webm`;
+            recordedFile = new File([blob], fileName, { type: 'audio/webm' });
+
+            // Create blob URL for preview
+            const audioUrl = URL.createObjectURL(blob);
+
+            // Show recording info and prepare for processing
+            recordingStatus.innerHTML = `
+                <div style="margin-top: 10px;">
+                    <audio controls style="width: 100%; margin-bottom: 10px;">
+                        <source src="${audioUrl}" type="audio/webm">
+                        Your browser does not support audio playback.
+                    </audio>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button onclick="processRecording()" style="background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;">Process Recording</button>
+                        <button onclick="discardRecording()" style="background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;">Discard</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function processRecording() {
+            if (recordedFile) {
+                selectedFile = recordedFile;
+                recordingStatus.textContent = 'Recording prepared for processing...';
+                // Auto-process the recording
+                uploadFile();
+            }
+        }
+
+        function discardRecording() {
+            recordedFile = null;
+            recordingStatus.textContent = 'Recording discarded. Click "Start Recording" to try again.';
+            hideError();
+        }
+    </script>
+
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</body>
+</html>

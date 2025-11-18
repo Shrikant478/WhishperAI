@@ -1,0 +1,111 @@
+{
+  "report_generated": "2025-11-18T12:37:20.945467",
+  "blog_overview": {
+    "title": "Welcome Everyone Today Discussion Future",
+    "word_count": 404,
+    "sections": 1
+  },
+  "seo_metrics": {
+    "overall_score": 39,
+    "grade": "F",
+    "title_score": 15,
+    "keyword_score": 4,
+    "readability_score": 10,
+    "structure_score": 0
+  },
+  "keywords": {
+    "total_extracted": 10,
+    "top_10_keywords": [
+      "advancements",
+      "industry",
+      "benefiting",
+      "particularly",
+      "work",
+      "integration",
+      "reshaped",
+      "simulation",
+      "discovery",
+      "accelerated"
+    ],
+    "keyword_details": [
+      {
+        "keyword": "advancements",
+        "score": 0.4337816142407306,
+        "source": "tfidf"
+      },
+      {
+        "keyword": "industry",
+        "score": 0.4337816142407306,
+        "source": "tfidf"
+      },
+      {
+        "keyword": "benefiting",
+        "score": 0.4337816142407306,
+        "source": "tfidf"
+      },
+      {
+        "keyword": "particularly",
+        "score": 0.4337816142407306,
+        "source": "tfidf"
+      },
+      {
+        "keyword": "work",
+        "score": 0.4337816142407306,
+        "source": "tfidf"
+      },
+      {
+        "keyword": "integration",
+        "score": 0.4337816142407306,
+        "source": "tfidf"
+      },
+      {
+        "keyword": "reshaped",
+        "score": 0.4337816142407306,
+        "source": "tfidf"
+      },
+      {
+        "keyword": "simulation",
+        "score": 0.3718128122063405,
+        "source": "tfidf"
+      },
+      {
+        "keyword": "discovery",
+        "score": 0.3718128122063405,
+        "source": "tfidf"
+      },
+      {
+        "keyword": "accelerated",
+        "score": 0.3718128122063405,
+        "source": "tfidf"
+      }
+    ]
+  },
+  "readability_analysis": {
+    "flesch_reading_ease": 8.162621082621087,
+    "flesch_kincaid_grade": 16.905341880341883,
+    "gunning_fog": 20.3960113960114,
+    "smog_index": 17.5058628484301,
+    "average_grade_level": 18.431988947911577,
+    "readability_level": "expert",
+    "difficult_words": 166,
+    "recommendations": [
+      "Consider simplifying complex terms and breaking down technical concepts",
+      "Use shorter sentences to improve readability",
+      "Found 166 difficult words - consider explanations for complex terms",
+      "Content may be difficult to read - consider simplifying language"
+    ]
+  },
+  "optimization_suggestions": {
+    "meta_description": "Welcome everyone to today's discussion on the future of artificial intelligence and its impact on society. Learn more in this comprehensive guide.",
+    "title_suggestions": [
+      "Complete Guide to advancements",
+      "Complete Guide to advancements",
+      "Complete Guide to advancements",
+      "Complete Guide to advancements",
+      "Complete Guide to advancements"
+    ],
+    "seo_feedback": [
+      "Consider including primary keywords in title"
+    ]
+  }
+}
